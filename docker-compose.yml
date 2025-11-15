@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  photo-gallery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: photo_gallery
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - DB_PATH=/data/photos.db
+      - UPLOAD_DIR=/data/uploads
+      - PREVIEW_DIR=/data/previews
+    volumes:
+      # Монтируем директорию для сохранения данных между перезапусками
+      - ./data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--quiet",
+          "--tries=1",
+          "--spider",
+          "http://localhost:8080/photos",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
